@@ -1,7 +1,9 @@
 # =========================================================
 # Mise en ligne automatique de 151 Music Channel
 # À chaque envoi (push) sur la branche main, GitHub se connecte
-# au serveur OVH et lance deploiement/mettre-a-jour.sh.
+# au serveur OVH et lance deploiement/mettre-a-jour.sh, puis
+# deploiement/assurer-redemarrage.sh (le site et le direct repartent
+# seuls quand le VPS redémarre).
 #
 # Secrets à créer dans GitHub (Settings → Secrets and variables → Actions) :
 #   SERVEUR_HOTE  : 178.32.38.100
@@ -30,4 +32,6 @@ jobs:
           host: ${{ secrets.SERVEUR_HOTE }}
           username: ${{ secrets.SERVEUR_USER }}
           key: ${{ secrets.SERVEUR_CLE }}
-          script: bash /var/www/151-music-channel/deploiement/mettre-a-jour.sh
+          script: |
+            bash /var/www/151-music-channel/deploiement/mettre-a-jour.sh
+            bash /var/www/151-music-channel/deploiement/assurer-redemarrage.sh

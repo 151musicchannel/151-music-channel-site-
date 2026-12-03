@@ -206,6 +206,13 @@ pm2 startup
 `pm2 startup` affiche une ligne qui commence par `sudo env PATH=...` : **copiez-la et exécutez-la**.
 Elle relance automatiquement le site et le direct si le serveur redémarre.
 
+Plus simple et vérifié : ce script fait tout (Caddy + PM2 au démarrage, sauvegarde de la liste) et dit si quelque chose manque.
+Il est aussi lancé tout seul à chaque mise en ligne par GitHub.
+```
+bash /var/www/151-music-channel/deploiement/assurer-redemarrage.sh
+```
+→ doit finir par « Redémarrage automatique en place ».
+
 Vérifier :
 ```
 pm2 status
@@ -320,6 +327,8 @@ L'archive ne contient pas le `.env` : les réglages du serveur ne sont pas écra
 | Le site ne s'ouvre pas en `https` | Domaine pas encore propagé, ou ancien enregistrement AAAA | `nslookup VOTRE-DOMAINE.com`, nettoyer la zone DNS (phase 2), puis `sudo systemctl reload caddy` |
 | Page « 502 Bad Gateway » | Le site Node est arrêté | `pm2 status`, `pm2 logs 151-site`, `pm2 restart 151-site` |
 | vMix : « Cannot open connection » | Port 1935 fermé, mauvaise IP | `sudo ufw status` (1935 doit être ALLOW), vérifier l'URL dans vMix |
+| Après un redémarrage du VPS, le site ou le direct ne repart pas | Démarrage automatique pas en place | `bash /var/www/151-music-channel/deploiement/assurer-redemarrage.sh`, puis `sudo reboot` pour vérifier |
+| Après un redémarrage du VPS, le direct reste noir | vMix a arrêté d'essayer de se reconnecter | Dans vMix, cliquer sur **Stream** pour relancer (le serveur est déjà prêt à recevoir) |
 | Le direct ne s'affiche pas mais vMix streame | Mauvaise clé | Comparer la clé vMix avec `grep DIRECT_CLE .env`, puis `pm2 logs 151-direct` |
 | Le formulaire n'envoie pas d'e-mail | Mauvais réglages SMTP | Vérifier `SMTP_*` dans `.env`, `pm2 restart 151-site`, `pm2 logs 151-site` |
 | Tout le site affiche « Une erreur est survenue » | Un fichier de `data/` contient une erreur de syntaxe JSON | Voir la contrainte n°13 ci-dessous |
